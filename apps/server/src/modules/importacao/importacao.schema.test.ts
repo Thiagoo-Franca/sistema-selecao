@@ -27,8 +27,8 @@ describe("uploadCandidatosDoutoradoSchema", () => {
 
   it("mantém os links dos comprovantes das notas", () => {
     const notas = {
-      msc: 8.5,
-      conceitoCapesMestradoLink: "https://exemplo.com/capes",
+      conceitoCapesMestrado: 5,
+      anteprojetoLink: "https://exemplo.com/anteprojeto",
       a1a2a3a4Link: "https://exemplo.com/a1",
       b1b2b3b4Link: "https://exemplo.com/b1",
     };

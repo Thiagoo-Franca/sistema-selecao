@@ -4,6 +4,9 @@ import type { UploadCandidatosDoutoradoInput, UploadCandidatosMestradoInput } fr
 const BOOLEANOS = ["homologa", "especiais", "cotas", "supra"] as const
 
 const COLUNAS_DOUTORADO = [
+  "nomeAvaliador1",
+  "nomeAvaliador2",
+  "dataInscricao",
   "numeroInscricao",
   "cpf",
   "nome",
@@ -13,16 +16,16 @@ const COLUNAS_DOUTORADO = [
   "gruLink",
   "homologa",
   "areaPgcomp",
-  "historicoMestradoLink",
+  "orientadorMestrado",
   "primeiraOpcaoOrientador",
   "segundaOpcaoOrientador",
-  "terceiraOpcaoOrientador",
   "especiais",
   "cotas",
   "supra",
   "nomeUniversidadeMestrado",
   "nomeCursoMestrado",
   "cidadeMestrado",
+  "historicoMestradoLink",
 ] as const
 
 const COLUNAS_MESTRADO = [
@@ -58,12 +61,11 @@ const NOTAS_MESTRADO = [
 ] as const
 
 const NOTAS_DOUTORADO = [
-  { chave: "msc", tipo: "numero" },
-  { chave: "areaFormacaoGraduacao", tipo: "numero" },
-  { chave: "conceitoCapesMestrado", tipo: "link" },
+  { chave: "areaFormacaoGraduacao", tipo: "texto" },
+  { chave: "conceitoCapesMestrado", tipo: "numero" },
   { chave: "a1a2a3a4Link", tipo: "link" },
   { chave: "b1b2b3b4Link", tipo: "link" },
-  { chave: "notaAnteprojeto", tipo: "numero" },
+  { chave: "anteprojetoLink", tipo: "link" },
 ] as const
 
 const TOTAL_COLUNAS_MESTRADO = COLUNAS_MESTRADO.length + NOTAS_MESTRADO.length
@@ -83,16 +85,9 @@ type NotasMestrado = Record<
 > & { area: number | null; enade: number | null }
 
 type NotasDoutorado = Record<
-  | Exclude<
-      (typeof NOTAS_DOUTORADO)[number]["chave"],
-      "areaFormacaoGraduacao" | "msc" | "notaAnteprojeto" | "conceitoCapesMestrado"
-    >
-  | "conceitoCapesMestradoLink",
+  Exclude<(typeof NOTAS_DOUTORADO)[number]["chave"], "conceitoCapesMestrado">,
   string | null
 > & {
-  areaFormacaoGraduacao: number | null
-  msc: number | null
-  notaAnteprojeto: number | null
   conceitoCapesMestrado: number | null
 }
 
@@ -137,6 +132,36 @@ export function parseNumero(texto: string | null): number | null {
   if (!texto) return null
   const n = Number(texto.replace(",", "."))
   return Number.isFinite(n) ? n : null
+}
+
+const DATA_INSCRICAO = /^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s+(\d{1,2}):(\d{2})(?::(\d{2}))?)?$/
+
+// "14/10/2026 22:04" (dia/mês/ano + hora:minuto) -> Date local; inválida -> null
+export function parseDataInscricao(texto: string | null): Date | null {
+  if (!texto) return null
+  const m = texto.trim().match(DATA_INSCRICAO)
+  if (!m) return null
+
+  const dia = Number(m[1])
+  const mes = Number(m[2])
+  const ano = Number(m[3])
+  const hora = m[4] ? Number(m[4]) : 0
+  const minuto = m[5] ? Number(m[5]) : 0
+  const segundo = m[6] ? Number(m[6]) : 0
+
+  const data = new Date(ano, mes - 1, dia, hora, minuto, segundo)
+  // rejeita datas que "viraram" outra ao montar (ex.: 31/02, hora 25)
+  if (
+    data.getFullYear() !== ano ||
+    data.getMonth() !== mes - 1 ||
+    data.getDate() !== dia ||
+    data.getHours() !== hora ||
+    data.getMinutes() !== minuto ||
+    data.getSeconds() !== segundo
+  ) {
+    return null
+  }
+  return data
 }
 
 function parseBooleano(texto: string | null): boolean | null {
@@ -224,9 +249,10 @@ export function parseCandidatosMestrado(text: string): UploadCandidatosMestradoI
 
 type CandidatoBaseDoutorado = Omit<
   Record<(typeof COLUNAS_DOUTORADO)[number], string | null>,
-  (typeof BOOLEANOS)[number]
+  (typeof BOOLEANOS)[number] | "dataInscricao"
 > &
-  Record<(typeof BOOLEANOS)[number], boolean | null>
+  Record<(typeof BOOLEANOS)[number], boolean | null> &
+  Record<"dataInscricao", Date | null>
 
 export function parseCandidatosDoutorado(text: string): UploadCandidatosDoutoradoInput {
   const candidatos: UploadCandidatosDoutoradoInput = []
@@ -256,8 +282,16 @@ export function parseCandidatosDoutorado(text: string): UploadCandidatosDoutorad
           return
         }
 
+        if (coluna === "dataInscricao") {
+          candidato.dataInscricao = parseDataInscricao(texto)
+          return
+        }
+
         candidato[
-          coluna as Exclude<(typeof COLUNAS_DOUTORADO)[number], (typeof BOOLEANOS)[number]>
+          coluna as Exclude<
+            (typeof COLUNAS_DOUTORADO)[number],
+            (typeof BOOLEANOS)[number] | "dataInscricao"
+          >
         ] = link ?? texto
       })
 
@@ -265,22 +299,23 @@ export function parseCandidatosDoutorado(text: string): UploadCandidatosDoutorad
       NOTAS_DOUTORADO.forEach(({ chave, tipo }, i) => {
         const { link, texto } = parseHyperlink(celulas[COLUNAS_DOUTORADO.length + i])
 
-        if (chave === "conceitoCapesMestrado") {
-          notas.conceitoCapesMestrado = parseNumero(texto) // nota
-          notas.conceitoCapesMestradoLink = link // url do e-MEC
-          return
-        }
-
         if (tipo === "numero") {
-          notas[chave as "areaFormacaoGraduacao" | "msc" | "notaAnteprojeto"] = parseNumero(texto)
+          notas.conceitoCapesMestrado = parseNumero(texto)
+        } else if (tipo === "link") {
+          notas[chave as "a1a2a3a4Link" | "b1b2b3b4Link" | "anteprojetoLink"] = link
         } else {
-          notas[chave as "a1a2a3a4Link" | "b1b2b3b4Link"] = link
+          notas.areaFormacaoGraduacao = texto
         }
       })
 
       const numeroLinha = idx + 1
+      const {
+        nomeAvaliador1: _nomeAvaliador1,
+        nomeAvaliador2: _nomeAvaliador2,
+        ...dadosCandidato
+      } = candidato
       candidatos.push({
-        ...candidato,
+        ...dadosCandidato,
         nome: obrigatorio(candidato.nome, "nome", numeroLinha),
         historicoMestradoLink: obrigatorio(
           candidato.historicoMestradoLink,

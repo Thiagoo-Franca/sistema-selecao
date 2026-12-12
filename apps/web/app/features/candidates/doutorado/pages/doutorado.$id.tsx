@@ -106,9 +106,10 @@ export default function CandidatoDoutoradoPage() {
         segundaOpcaoOrientador: candidato.segundaOpcaoOrientador ?? undefined,
         terceiraOpcaoOrientador: candidato.terceiraOpcaoOrientador ?? undefined,
         msc: candidato.notas?.msc ? Number(candidato.notas?.msc) : 0,
-        areaFormacaoGraduacao: candidato.notas?.areaFormacaoGraduacao
-          ? Number(candidato.notas?.areaFormacaoGraduacao)
-          : 0,
+        areaFormacaoGraduacao: candidato.notas?.areaFormacaoGraduacao ?? undefined,
+        fatorAreaFormacaoGraduacao: Number(
+          candidato.notas?.fatorAreaFormacaoGraduacao ?? 0
+        ),
         conceitoCapesMestrado: Number(candidato.notas?.conceitoCapesMestrado ?? 0),
         a1a2a3a4: candidato.notas?.a1a2a3a4 ? Number(candidato.notas?.a1a2a3a4) : 0,
         b1b2b3b4: candidato.notas?.b1b2b3b4 ? Number(candidato.notas?.b1b2b3b4) : 0,
@@ -123,7 +124,7 @@ export default function CandidatoDoutoradoPage() {
     control,
     name: [
       "msc",
-      "areaFormacaoGraduacao",
+      "fatorAreaFormacaoGraduacao",
       "a1a2a3a4",
       "b1b2b3b4",
       "conceitoCapesMestrado",
@@ -132,12 +133,18 @@ export default function CandidatoDoutoradoPage() {
   })
 
   useEffect(() => {
-    const [msc, areaFormacaoGraduacao, a1a2a3a4, b1b2b3b4, conceitoCapesMestrado, notaAnteprojeto] =
-      camposNota
+    const [
+      msc,
+      fatorAreaFormacaoGraduacao,
+      a1a2a3a4,
+      b1b2b3b4,
+      conceitoCapesMestrado,
+      notaAnteprojeto,
+    ] = camposNota
 
     const resultado = calcularDoutoradoNota({
       msc: paraNumeroSeguro(msc),
-      areaFormacaoGraduacao: paraNumeroSeguro(areaFormacaoGraduacao),
+      fatorAreaFormacaoGraduacao: paraNumeroSeguro(fatorAreaFormacaoGraduacao),
       a1a2a3a4: paraNumeroSeguro(a1a2a3a4),
       b1b2b3b4: paraNumeroSeguro(b1b2b3b4),
       conceitoCapesMestrado: paraNumeroSeguro(conceitoCapesMestrado),
@@ -181,6 +188,7 @@ export default function CandidatoDoutoradoPage() {
           body: {
             msc: dados.msc ?? null,
             areaFormacaoGraduacao: dados.areaFormacaoGraduacao ?? null,
+            fatorAreaFormacaoGraduacao: dados.fatorAreaFormacaoGraduacao ?? null,
             a1a2a3a4: dados.a1a2a3a4 ?? null,
             b1b2b3b4: dados.b1b2b3b4 ?? null,
             conceitoCapesMestrado: dados.conceitoCapesMestrado ?? null,
