@@ -126,7 +126,8 @@ const CandidatoDoutoradoNotaSchema = z.object({
     .min(0, "A nota do mestrado não pode ser menor que 0")
     .max(10, "A nota do mestrado não pode ser maior que 10")
     .optional(),
-  areaFormacaoGraduacao: z.coerce.number().optional(),
+  areaFormacaoGraduacao: z.string().optional(),
+  fatorAreaFormacaoGraduacao: z.coerce.number().optional(),
   a1a2a3a4: z.coerce.number().optional(),
   b1b2b3b4: z.coerce.number().optional(),
   conceitoCapesMestrado: z.coerce.number().optional(),

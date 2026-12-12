@@ -36,6 +36,20 @@
       "when": 1794873600000,
       "tag": "0004_refresh_token",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797035357620,
+      "tag": "0005_add_data_inscricao",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797035357621,
+      "tag": "0006_update_doutorado_fields",
+      "breakpoints": true
     }
   ]
 }

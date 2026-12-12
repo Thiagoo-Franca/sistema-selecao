@@ -295,14 +295,29 @@ export default function FormsAvaliacaoDoutorado({
         {/* AREA */}
         <Field className="flex flex-col gap-4">
           <FieldLabel htmlFor="areaFormacaoGraduacao" className="font-bold text-muted-foreground">
-            AREA DE FORMAÇÃO DA GRADUAÇÃO
+            ÁREA DE FORMAÇÃO DA GRADUAÇÃO (CURSO)
           </FieldLabel>
           <Input
-            {...register("areaFormacaoGraduacao", { valueAsNumber: true })}
+            {...register("areaFormacaoGraduacao")}
+            className="w-full max-w-[400px] rounded-[8px] border border-gray-800 p-2"
+            type="text"
+            id="areaFormacaoGraduacao"
+          />
+        </Field>
+
+        <Field className="flex flex-col gap-4">
+          <FieldLabel
+            htmlFor="fatorAreaFormacaoGraduacao"
+            className="font-bold text-muted-foreground"
+          >
+            FATOR DA ÁREA DE FORMAÇÃO DA GRADUAÇÃO
+          </FieldLabel>
+          <Input
+            {...register("fatorAreaFormacaoGraduacao", { valueAsNumber: true })}
             className="w-full max-w-[400px] rounded-[8px] border border-gray-800 p-2"
             type="number"
             step="0.01"
-            id="areaFormacaoGraduacao"
+            id="fatorAreaFormacaoGraduacao"
           />
         </Field>
         {/* Conceito CAPES */}

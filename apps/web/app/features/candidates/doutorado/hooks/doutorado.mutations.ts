@@ -10,7 +10,12 @@ export const useUploadCandidatosDoutorado = () => {
 
   return useMutation({
     mutationFn: async (candidatos: CandidatoDoutoradoUpload[]) => {
-      const response = await apiClient.candidato.doutorado.$post({ json: candidatos })
+      // nomeAvaliador1/nomeAvaliador2 são só do parse por enquanto: ainda não vão para o banco.
+      // dataInscricao vai como Date (serializada em ISO no JSON; o backend faz coerce).
+      const payload = candidatos.map(
+        ({ nomeAvaliador1: _a1, nomeAvaliador2: _a2, ...candidato }) => candidato
+      )
+      const response = await apiClient.candidato.doutorado.$post({ json: payload })
       return rpcReturn(response)
     },
     onSuccess: () => {
